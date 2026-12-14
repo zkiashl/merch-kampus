@@ -4,6 +4,13 @@
 @section('heading', 'Produk')
 
 @section('content')
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 <div class="card card-soft">
     <div class="card-body">
         {{-- Pencarian dan filter (metode GET, tanpa @csrf) --}}
@@ -22,10 +29,9 @@
                 <button class="btn btn-outline-brand">Terapkan</button>
             </form>
 
-            {{-- KELAS: tombol ini akan mengarah ke route admin.products.create --}}
-            <button class="btn btn-brand" type="button" disabled title="Dibuat pada praktikum CRUD">
+            <a href="{{ route('admin.products.create') }}" class="btn btn-brand">
                 <i class="bi bi-plus-lg me-1"></i>Tambah produk
-            </button>
+            </a>
         </div>
 
         <div class="table-responsive">
@@ -58,10 +64,13 @@
                             <td class="text-end">Rp {{ number_format($product->price, 0, ',', '.') }}</td>
                             <td><span class="me-2">{{ $product->stock }}</span><x-stock-badge :stock="$product->stock" /></td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('shop.show', $product->slug) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Lihat di situs"><i class="bi bi-eye"></i></a>
-                                {{-- KELAS: Ubah dan Hapus dibuat pada praktikum CRUD --}}
-                                <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="Dibuat pada praktikum CRUD"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm btn-outline-danger" type="button" disabled title="Dibuat pada praktikum CRUD"><i class="bi bi-trash"></i></button>
+                                <a href="{{ route('products.show', $product->slug) }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Lihat di situs"><i class="bi bi-eye"></i></a>
+                                <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-sm btn-outline-secondary" title="Ubah produk"><i class="bi bi-pencil"></i></a>
+                                <form action="{{ route('admin.products.destroy', $product) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus produk ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus produk"><i class="bi bi-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                     @empty

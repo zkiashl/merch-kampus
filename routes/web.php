@@ -13,9 +13,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/products', [ShopController::class, 'index'])->name('shop.index');
-// {product:slug} = route model binding memakai kolom slug, bukan id.
-Route::get('/products/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
+Route::get('/products', [ShopController::class, 'index'])->name('products.index');
+Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
+// {product:slug} = route model binding memakai kolom slug, bukan id
+Route::get('/products/{product:slug}', [ShopController::class, 'show'])->name('products.show');
+Route::get('/shop/{product:slug}', [ShopController::class, 'show'])->name('shop.show');
 Route::view('/styleguide', 'styleguide')->name('styleguide');
 
 /*
@@ -23,19 +25,20 @@ Route::view('/styleguide', 'styleguide')->name('styleguide');
 | Login
 |--------------------------------------------------------------------------
 */
-Route::get('/login', [LoginController::class, 'create'])->name('login')->middleware('guest');
-Route::post('/login', [LoginController::class, 'store'])->middleware('guest');
-Route::post('/logout', [LoginController::class, 'destroy'])->name('logout')->middleware('auth');
+Route::get('/login', [LoginController::class, 'create'])->name('login');
+Route::post('/login', [LoginController::class, 'store']);
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------
 | Panel admin (wajib login)
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'catat.aktivitas'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Saat ini hanya Read. Pada praktikum CRUD, baris di bawah diganti dengan:
-    // Route::resource('products', AdminProductController::class)->except('show');
-    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::resource('products', AdminProductController::class)->except(['show', 'destroy']);
+    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
+        ->name('products.destroy')
+        ->middleware('admin');
 });
