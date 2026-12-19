@@ -7,6 +7,10 @@
     <div class="alert alert-info mb-0 rounded-0 text-center">
         Cuaca Jakarta saat ini: {{ $suhu }} °C
     </div>
+@else
+    <div class="alert alert-warning mb-0 rounded-0 text-center">
+        {{ $weatherMessage ?? 'Data cuaca belum tersedia.' }}
+    </div>
 @endif
 
 {{-- Hero --}}
